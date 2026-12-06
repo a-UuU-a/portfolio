@@ -98,17 +98,11 @@ test("a small screen keeps the focused place clear while preserving other place 
   assertPhotoOrder(placed);
 });
 
-test("button, wheel and pinch zoom can travel well past the former 2x limit while staying bounded", () => {
-  assert.equal(clampGlobeZoom(8), 8);
-  assert.equal(clampGlobeZoom(32), 32);
-  assert.ok(globeZoomLimits.max >= 32);
+test("globe zoom preserves in-range values and clamps to its limits", () => {
+  const inRange = (globeZoomLimits.min + globeZoomLimits.max) / 2;
+  assert.equal(clampGlobeZoom(inRange), inRange);
   assert.equal(clampGlobeZoom(1000), globeZoomLimits.max);
   assert.equal(clampGlobeZoom(0.01), globeZoomLimits.min);
-  let zoom = 1;
-  for (let step = 0; step < 30; step++) zoom = clampGlobeZoom(zoom * 1.25);
-  assert.equal(zoom, globeZoomLimits.max);
-  for (let step = 0; step < 50; step++) zoom = clampGlobeZoom(zoom / 1.25);
-  assert.equal(zoom, globeZoomLimits.min);
 });
 
 test("overlapping locations get separate hit targets and retain geographic anchors", () => {

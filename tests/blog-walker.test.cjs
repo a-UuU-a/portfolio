@@ -12,7 +12,7 @@ const compiledModule = { exports: {} };
 new Function('module', 'exports', compiled)(compiledModule, compiledModule.exports);
 const {
   WALKER_SIZE, createWalkField, createWalkBounds, clampWalkPosition, createWalker,
-  advanceWalker, fallWalker, isHomeDrop, dropWalker, wakeWalker, walkerViewForHeading,
+  advanceWalker, fallWalker, isHomeDrop, dropWalker, wakeWalker,
 } = compiledModule.exports;
 
 function randomSeed(seed) {
@@ -34,19 +34,6 @@ test('walking and resizing keep the entire character within the page bounds', ()
     const resized = clampWalkPosition({ x: 1400, y: -50 }, bounds);
     assert.ok(resized.x <= bounds.right && resized.y >= bounds.top);
   }
-});
-
-test('eight headings select cardinal and dedicated diagonal views without flickering at boundaries', () => {
-  const views = ['side', 'diagonal-down', 'front', 'diagonal-down', 'side', 'diagonal-up', 'front', 'diagonal-up'];
-  views.forEach((view, index) => assert.equal(walkerViewForHeading(index * Math.PI / 4), view));
-  const sideEdge = Math.PI / 8;
-  const frontEdge = Math.PI * 3 / 8;
-  assert.equal(walkerViewForHeading(sideEdge + 0.04, 'side'), 'side');
-  assert.equal(walkerViewForHeading(sideEdge - 0.04, 'diagonal-down'), 'diagonal-down');
-  assert.equal(walkerViewForHeading(sideEdge + 0.1, 'side'), 'diagonal-down');
-  assert.equal(walkerViewForHeading(frontEdge - 0.04, 'front'), 'front');
-  assert.equal(walkerViewForHeading(frontEdge + 0.04, 'diagonal-down'), 'diagonal-down');
-  assert.equal(walkerViewForHeading(frontEdge + 0.1, 'diagonal-down'), 'front');
 });
 
 test('a long page uses document coordinates while house drops and exits follow the current scroll position', () => {

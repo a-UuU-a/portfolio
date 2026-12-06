@@ -41,7 +41,6 @@ test("research publications are separated by language and other writing is omitt
     assert.equal(group.section, group.publications[0].japanese ? "Research Publications (Japanese)" : "Research Publications");
     assert.equal(group.publications[0].number, 1);
   }
-  assert.equal(cv.education.filter((entry) => entry.advisors).length, 1);
 });
 
 test("concise CV wording retains funding and leaves the website copy intact", () => {
@@ -56,15 +55,13 @@ test("concise CV wording retains funding and leaves the website copy intact", ()
   assert.notEqual(source.title.en, cv.programs[0].title);
 });
 
-test("new entries flow through without template edits, newest first, with undated entries retained", () => {
+test("new entries flow through without template edits and are sorted newest first", () => {
   const addition = {
     title: { ja: "新しい実績", en: "A new program" }, date: "2026-10",
   };
   const cv = makeCvData({ ...portfolio, selectedPrograms: [...portfolio.selectedPrograms, addition] }, "2026-10-24", website);
   assert.equal(cv.programs[0].title, "A new program");
   assert.equal(cv.programs.length, portfolio.selectedPrograms.length + 1);
-  assert.equal(cv.programs[1].date, "Apr 2025 – Present");
-  assert.deepEqual(cv.programs.slice(2).map((entry) => entry.date), ["", ""]);
   const extra = { title: "New paper", authors: "<strong><u>Akira Murakami</u></strong>", venue: "A new venue", year: 2027 };
   const updated = makeCvData({
     ...portfolio,

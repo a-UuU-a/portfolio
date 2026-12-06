@@ -7,7 +7,10 @@ export const profile = {
   email: "murakami.akira.q2@dc.tohoku.ac.jp",
   googleScholar: "https://scholar.google.com/citations?user=eAVxb5UAAAAJ",
   lab: "ICD Lab",
-  cvIntroduction: "I am a doctoral student at the ICD Lab, Graduate School of Information Sciences, Tohoku University, advised by Yoshifumi Kitamura and Kazuyuki Fujita. My research lies at the intersection of Human-Computer Interaction (HCI) and architecture. My recent work focuses on shape-changing robotic furniture and architectural systems for reconfigurable spaces, as well as spatial layout editing using AI and XR.",
+  cvIntroduction:
+    "I am a Ph.D. student at the ICD Lab, Graduate School of Information Sciences, Tohoku University, advised by Prof. Yoshifumi Kitamura and Prof. Kazuyuki Fujita. " +
+    "My research explores how physical and virtual workspaces can be adapted to people’s changing activities and needs. " +
+    "My recent work focuses on shape-changing robotic furniture and architectural systems for reconfigurable spaces, as well as AI-assisted spatial layout editing in XR.",
   biography: {
     ja: "I am a doctoral student at the ICD Lab, Tohoku University. I am interested in the intersection of Architecture and Human-Computer Interaction (HCI).",
     en: "I am a doctoral student at the ICD Lab, Graduate School of Information Sciences, Tohoku University. I am interested in the intersection of architecture and Human-Computer Interaction (HCI).",
@@ -170,7 +173,7 @@ export const domesticConferences: Publication[] = [
     title: "折紙構造を用いた自走式・形態変化パーティションデバイス",
     authors: "<strong><u>村上 聡</u></strong>，藤田 和之，北村 喜文",
     venue:
-      "第32回インタラクティブシステムとソフトウェアに関するワークショップ (WISS’24)，2024，新潟",
+      "第32回インタラクティブシステムとソフトウェアに関するワークショップ (WISS’24)，2024年12月，新潟",
     year: 2024,
     link: "https://www.wiss.org/WISS2024Proceedings/data/demo//2-B08.pdf",
   },
@@ -179,7 +182,7 @@ export const domesticConferences: Publication[] = [
     title: "ゲーム・パズルの変形・改良に着目した創造性発揮プロセスの実態把握",
     authors:
       "福井 昌則，柏木 麻理子，寺本 雅治，<strong><u>村上 聡</u></strong>，種村 圭依人，宮寺 良平，平嶋 宗",
-    venue: "「ゲームと教育」研究部会第12回研究会，2019，香川",
+    venue: "「ゲームと教育」研究部会第12回研究会，2019年3月，香川",
     year: 2019,
     link: "https://www.gameamusementsociety.org/article.php?story=GameEdu_12",
   },
@@ -188,7 +191,7 @@ export const domesticConferences: Publication[] = [
     title: "サイコロゲームの数学",
     authors:
       "寺川 渚月，<strong><u>村上 聡</u></strong>，柏木 麻里子，寺本 雅治，坂本 悠輔，宮寺 良平，北川 一希，平松 和也",
-    venue: "ゲーム学会第18回全国大会，2019，大阪",
+    venue: "ゲーム学会第18回全国大会，2019年12月，大阪",
     year: 2019,
     link: "https://www.gameamusementsociety.org/staticpages/index.php?page=GAS_18th_program",
   },
@@ -197,7 +200,7 @@ export const domesticConferences: Publication[] = [
     title: "Wythoff のゲームの変種-制限付きの 2 つの Rook",
     authors:
       "寺川 渚月，<strong><u>村上 聡</u></strong>，宮寺 良平，北川 一希，平松 和也，青山 あいほ，末續 鴻輝",
-    venue: "ゲーム学会第18回全国大会，2019，大阪",
+    venue: "ゲーム学会第18回全国大会，2019年12月，大阪",
     year: 2019,
     link: "https://www.gameamusementsociety.org/staticpages/index.php?page=GAS_18th_program",
   },
@@ -289,7 +292,7 @@ export const experiences: Experience[] = [
     role: { ja: "Engineer Intern", en: "Engineer Intern" },
     description: {
       ja: "触覚技術を活用した技能伝達に関する研究プロジェクトに参加し，企画から展示会向けのソフトウェアの開発までを担当しました．",
-      en: "I worked on a research project exploring skill transfer through haptic technology, from planning to developing software for exhibitions.",
+      en: "Contributed to research on haptic-based skill transfer, from project planning to the development of demonstration software showcased at CES 2025 and SXSW 2024.",
     },
     period: { start: "2021-10", end: "2025-11" },
     skills: ["iOS App Dev (Swift UI / AWS)", "VR App Dev (Unity)", "Web App Dev (Next.js / MUI / AWS)"],
@@ -449,7 +452,8 @@ export const awards: PortfolioEntry[] = [
       ja: "Interverse Virtual Reality Challenge (IVRC) 2025「豆|頁：なんかきられてももどるやつ」",
       en: "Interverse Virtual Reality Challenge (IVRC) 2025 — 「豆|頁：なんかきられてももどるやつ」",
     },
-    date: "2025",
+    date: "2025-09",
+    endDate: "2025-10",
     cv: {
       title: "Interverse Virtual Reality Challenge (IVRC) 2025",
       details: [
@@ -483,14 +487,14 @@ export const awards: PortfolioEntry[] = [
     tags: ["Rhizome", "OpenHackU2022"],
     relatedLabel: { ja: "Open Hack U 最優秀賞", en: "Open Hack U Grand Prize" },
     title: { ja: "Open Hack U 2022 Spring ONLINE 最優秀賞", en: "Open Hack U 2022 Spring ONLINE — Grand Prize" },
-    date: "2022",
+    date: "2023-02",
     links: [{ href: "https://hacku.yahoo.co.jp/hacku2022spring_online/", label: { ja: "コンテスト公式ページ", en: "Contest website" } }],
   },
   {
     id: "business-2021",
     tags: ["BizIdeaCon2021"],
     title: { ja: "東北大学ビジネスアイデアコンテスト 2021 最優秀賞", en: "Tohoku University Business Idea Contest 2021 — Grand Prize" },
-    date: "2021",
+    date: "2021-12",
     links: [{ href: "https://www.tohoku.ac.jp/japanese/2021/12/press20211222-01-idea.html", label: { ja: "受賞のお知らせ", en: "Award announcement" } }],
   },
   {
@@ -537,6 +541,7 @@ export const selectedPrograms: PortfolioEntry[] = [
       en: "Selected for the 4th cohort of the MiTOHOKU Program, METI AKATSUKI Project",
     },
     funding: "Project funding: 1,200,000 JPY",
+    period: { start: "2026-08", end: "2027-01" },
     cv: { title: "MiTOHOKU Program, 4th cohort — METI AKATSUKI Project" },
     links: [{ href: "https://mitohoku.jp/", label: { ja: "MiTOHOKU Program", en: "MiTOHOKU Program" } }],
   },
@@ -560,6 +565,7 @@ export const selectedPrograms: PortfolioEntry[] = [
       en: "Selected for the 2nd cohort of the MiTOHOKU Program, METI AKATSUKI Project",
     },
     funding: "Project funding: 1,000,000 JPY",
+    period: { start: "2024-07", end: "2025-01" },
     cv: { title: "MiTOHOKU Program, 2nd cohort — METI AKATSUKI Project" },
     links: [{ href: "https://mitohoku.jp/", label: { ja: "MiTOHOKU Program", en: "MiTOHOKU Program" } }],
   },
@@ -577,7 +583,7 @@ export const service: PortfolioEntry[] = [
     tags: ["VRST2026"],
     relatedLabel: { ja: "VRST 2026 学生ボランティア", en: "VRST 2026 Student Volunteer" },
     title: { ja: "ACM VRST 2026 Student Volunteer", en: "ACM VRST 2026 — Student Volunteer" },
-    date: "2026",
+    date: "2026-11",
     eventDate: "2026-11-16",
   },
   {
@@ -588,14 +594,14 @@ export const service: PortfolioEntry[] = [
       ja: "市民公開講座 / 横浜市MICE次世代育成事業「CHI 2025 シンポジウム」学生委員",
       en: "CHI 2025 Symposium — Student Committee Member (Public Lecture / Yokohama MICE Next Generation Development Project)",
     },
-    date: "2025",
+    date: "2025-04",
     links: [{ href: "https://sigchi.jp/symposium/chi2025_symposium", label: { ja: "シンポジウム公式ページ", en: "Symposium website" } }],
   },
   {
     id: "wiss-2024",
     tags: ["WISS2024"],
     title: { ja: "WISS2024 学生ボランティア", en: "WISS 2024 — Student Volunteer" },
-    date: "2024",
+    date: "2024-12",
   },
   {
     id: "seameo-2019",

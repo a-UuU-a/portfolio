@@ -1,4 +1,3 @@
-// The Latin typefaces match the supplied Keiichi Ihara CV.
 #let body-font = ("Cochineal", "Noto Serif JP")
 #let heading-font = "Cabin"
 #let contact-font = "Inconsolatazi4"
@@ -123,6 +122,18 @@
   ]
 }
 
+#grouped-section([Research & Development Experience])[
+  #for item in data.experiences {
+    timeline(item.date)[
+      #strong(item.company)
+      #linebreak()
+      #item.role
+      #linebreak()
+      #text(10.6pt)[#item.description]
+    ]
+  }
+]
+
 #let current-section = ""
 #for group in data.publicationGroups {
   if group.section != current-section {
@@ -138,18 +149,6 @@
 
 #grouped-section([Scholarships & Research Funding])[
   #for item in data.programs { entry(item) }
-]
-
-#grouped-section([Research & Development Experience])[
-  #for item in data.experiences {
-    timeline(item.date)[
-      #strong(item.company)
-      #linebreak()
-      #item.role
-      #linebreak()
-      #text(10.6pt)[#item.description]
-    ]
-  }
 ]
 
 #grouped-section([Service])[

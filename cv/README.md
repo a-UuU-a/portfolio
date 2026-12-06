@@ -2,7 +2,7 @@
 
 英語の研究用CVです。経歴・業績はWebサイトと同じ `lib/portfolio-data.ts` から読み込み、`main.typ` で組版します。日本語の論文は原題・著者名を保持し、`Research Publications (Japanese)` にまとめます。
 
-構成と記載粒度は [Keiichi Ihara氏のCV](https://keiichiihara.github.io/Keiichi_Ihara_CV.pdf) を参考にしています。研究関心、学歴、英語の研究業績、日本語の研究業績、受賞、奨学金・研究費、研究開発経験、学会活動を分けています。内容は本人のポートフォリオの情報に基づきます。`otherWritings` はWebサイトに残し、CVには含めません。
+研究関心、学歴、英語の研究業績、日本語の研究業績、受賞、奨学金・研究費、研究開発経験、学会活動を分けています。内容は本人のポートフォリオの情報に基づきます。`otherWritings` はWebサイトに残し、CVには含めません。
 
 ## 初回の準備
 
@@ -44,7 +44,7 @@ npm run cv:check
 
 連絡先のアイコンは `cv/icons/` のSVGです。メール・Webサイト・Google Scholarのアイコンと文字をまとめてクリックできます。
 
-添付の参考PDFに合わせ、欧文本文・日付・論文にはCochineal、名前・見出しにはCabin Bold、連絡先にはInconsolataを使います。日本語はNoto Serif JPで補います。左右24 mm、上下23 mmの余白を取り、見出し・項目・段落の間隔を広げています。冒頭は所属と研究関心をまとめた文章にし、Research Interestsの見出しや右上のタイトルは置きません。
+欧文本文・日付・論文にはCochineal、名前・見出しにはCabin Bold、連絡先にはInconsolataを使います。日本語はNoto Serif JPで補います。左右24 mm、上下23 mmの余白を取り、見出し・項目・段落の間隔を広げています。冒頭は所属と研究関心をまとめた文章にし、Research Interestsの見出しや右上のタイトルは置きません。
 
 書体は `cv/fonts/` にライセンス付きで同梱しています。OSの書体を使わないため、別の環境でも同じ組版になります。新しい書体を追加するときはライセンスも同梱し、ビルドスクリプトの `inputs` に追加してください。
 
@@ -55,6 +55,6 @@ npm run cv:check
 - 受賞・採択・活動にCV向けの簡潔な表現が必要な場合は、同じ項目の `cv.title` / `cv.details` に記載します。指定しない項目はWebサイトの英語表現を使います。
 - 査読区分、著者順、書誌情報は既存のポートフォリオの記載を引き継いでいます。
 - `eventDate` が生成日より先の場合、発表・学会活動に予定であることを表示します。
-- MiTOHOKUの採択年は元データにないため、推測せず省略しています。`date` または `period` を追加すればCVにも反映されます。
+- MiTOHOKUの `period` には、キックオフから最終報告会までの期間を記載します。
 - 生成日は日本時間を使います。過去の応募時点の版を残す場合などは `CV_DATE=2026-10-24 npm run cv` のように指定できます。
 - CV内のサイトURLの既定値は `https://a-uuu-a.github.io/portfolio/en/` です。独自ドメインの場合は `NEXT_PUBLIC_SITE_URL` と `NEXT_PUBLIC_BASE_PATH` を指定して生成してください。
