@@ -16,6 +16,20 @@
 
 GitHub Pagesの公開パスは `NEXT_PUBLIC_BASE_PATH=/portfolio` で設定します。正規URLの既定ホストは `https://a-uuu-a.github.io` です。独自ドメインへ移す場合は `NEXT_PUBLIC_SITE_URL` で変更できます。
 
+### NotowaからBlogに掲載する
+
+WorkflowのActions variablesに `NOTOWA_BLOG_ORIGIN` を、Actions secretsに `NOTOWA_PORTFOLIO_FEED_TOKEN` を登録すると、静的ビルドにNotowa側で選んだ記事が加わります。両方が未設定の環境では `content/` の記事をビルドします。配備直前に取得した記事の世代を照合し、配備に成功した世代をNotowaへ通知します。
+
+ローカル確認は、検証用Notowaとフィードファイルを指定して行います。
+
+```sh
+export NOTOWA_BLOG_FEED_FILE=/tmp/notowa-blog-preview.json
+node scripts/notowa-blog.mjs download
+npm run build
+```
+
+`download` は環境変数の `NOTOWA_BLOG_ORIGIN` と `NOTOWA_PORTFOLIO_FEED_TOKEN` を使います。本番Workflowの手動配備は **Actions → Deploy to GitHub Pages → Run workflow → main** です。開発ブランチの表示確認はローカルで実行します。
+
 安藤忠雄建築の写真ビューアは `/ando` にあります。Works の Ando Atlas カードから開けます。
 
 写真の追加方法: [public/photos/ando/README.md](public/photos/ando/README.md)

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getAllPosts } from "@/lib/posts";
 import { ChevronLeft } from "lucide-react";
 import RoadAtlas from "@/components/RoadAtlas";
+import BlogCards from "@/components/BlogCards";
 
 export const metadata = {
   title: "Blog",
@@ -31,26 +32,7 @@ export default function BlogPage() {
 
         <RoadAtlas />
 
-        <div className="space-y-12">
-          {posts.map((post) => (
-            <article
-              key={post.slug}
-              className="group hover:bg-gray-50 p-6 rounded-lg transition-all duration-300"
-            >
-              <Link href={`/blog/${post.slug}`}>
-                <h2 className="text-xl font-light mb-2 group-hover:text-gray-600 transition-colors">
-                  {post.frontmatter.title}
-                </h2>
-                <p className="text-sm text-gray-500 font-light mb-3">
-                  {post.frontmatter.date}
-                </p>
-                <p className="text-gray-600 font-light leading-relaxed">
-                  {post.frontmatter.excerpt}
-                </p>
-              </Link>
-            </article>
-          ))}
-        </div>
+        <BlogCards posts={posts} />
       </main>
 
       {/* Footer */}

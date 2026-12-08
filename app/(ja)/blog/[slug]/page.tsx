@@ -1,15 +1,15 @@
-import { getPostSlugs, getPostBySlugWithHtml } from "@/lib/posts";
+import { getAllPosts, getPostBySlugWithHtml } from "@/lib/posts";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import BlogCards from "@/components/BlogCards";
 
 type Props = {
   params: { slug: string };
 };
 
 export async function generateStaticParams() {
-  const slugs = getPostSlugs().map((s) => s.replace(/\.md$/, ""));
-  return slugs.map((slug) => ({ slug }));
+  return getAllPosts().map(({ slug }) => ({ slug }));
 }
 
 export default async function BlogPostPage({ params }: Props) {
@@ -17,6 +17,11 @@ export default async function BlogPostPage({ params }: Props) {
   const post = await getPostBySlugWithHtml(slug);
 
   if (!post) return notFound();
+  const posts = new Map(getAllPosts().map(item => [item.slug, item]));
+  const related = post.relatedSlugs?.length ? post.relatedSlugs.flatMap(id => {
+    const match = posts.get(id);
+    return match ? [match] : [];
+  }) : [];
 
   return (
     <div className="min-h-screen bg-white text-gray-900 font-thin">
@@ -67,20 +72,20 @@ export default async function BlogPostPage({ params }: Props) {
             prose-ul:font-light prose-ol:font-light
             prose-li:text-gray-600
             [&_img]:mx-auto [&_img]:my-6 [&_img]:h-auto
-            [&_img]:w-full [&_img]:max-w-[400px]"
+            [&_img]:w-full [&_img]:max-w-[400px]
+            [&_.page-icon]:my-0 [&_.page-icon]:inline-block [&_.page-icon]:h-6 [&_.page-icon]:w-auto
+            [&_.public-media]:my-6 [&_.public-media]:text-center
+            [&_iframe]:mx-auto [&_iframe]:w-full [&_iframe]:max-w-2xl [&_iframe]:aspect-video
+            [&_video]:mx-auto [&_video]:w-full [&_video]:max-w-2xl
+            [&_audio]:mx-auto [&_audio]:max-w-full
+            [&_.outline-item]:pl-[calc(var(--depth)*1.25rem)] [&_.outline-marker]:mr-2"
           dangerouslySetInnerHTML={{ __html: post.contentHtml || "" }}
         />
 
-        {/* Navigation Footer */}
-        <div className="mt-16 pt-8 border-t border-gray-100">
-          <Link
-            href="/blog"
-            className="inline-flex items-center space-x-2 text-gray-600 hover:text-black transition-colors duration-300"
-          >
-            <ChevronLeft size={18} />
-            <span className="font-light tracking-wide">Back to Blog</span>
-          </Link>
-        </div>
+        {related.length > 0 && <section className="mt-16 border-t border-gray-100 pt-8" aria-labelledby="related-blog-articles">
+          <h2 id="related-blog-articles" className="mb-4 text-lg font-light tracking-wide">関連する記事</h2>
+          <BlogCards posts={related} />
+        </section>}
       </main>
 
       {/* Footer */}
