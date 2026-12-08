@@ -12,12 +12,11 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || format('pages-build-{0}', github.ref) }}
   cancel-in-progress: false
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       notowa-generation: ${{ steps.notowa.outputs.generation }}
@@ -32,6 +31,7 @@ jobs:
           cache: npm
 
       - name: Setup Pages
+        if: github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -40,6 +40,7 @@ jobs:
         run: npm ci
 
       - name: Fetch Notowa Blog articles
+        if: github.ref == 'refs/heads/main'
         id: notowa
         env:
           NOTOWA_BLOG_ORIGIN: ${{ vars.NOTOWA_BLOG_ORIGIN }}
@@ -60,6 +61,7 @@ jobs:
           path: out
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
