@@ -30,7 +30,7 @@ node scripts/notowa-blog.mjs download
 npm run build
 ```
 
-`download` は環境変数の `NOTOWA_BLOG_ORIGIN` と `NOTOWA_PORTFOLIO_FEED_TOKEN` を使います。本番Workflowの手動配備は **Actions → Deploy to GitHub Pages → Run workflow → main** です。開発ブランチを選ぶと、既存の記事だけでGitHub Actions上のビルドを確認できます。Notowa連携を含む表示確認は、検証用Notowaを使ってローカルで実行します。
+`download` は環境変数の `NOTOWA_BLOG_ORIGIN` と `NOTOWA_PORTFOLIO_FEED_TOKEN` を使います。本番Workflowの手動配備は **Actions → Deploy to GitHub Pages → Run workflow → main** です。開発ブランチではビルドだけ実行されます。`verify_notowa_feed` を選ぶと、接続設定済みのNotowaから記事を取得してビルドできます。合成記事を使った表示確認は、検証用のNotowaからローカルで行えます。
 
 安藤忠雄建築の写真ビューアは `/ando` にあります。Works の Ando Atlas カードから開けます。
 

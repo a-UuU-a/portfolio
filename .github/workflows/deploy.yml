@@ -5,6 +5,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      verify_notowa_feed:
+        description: Fetch the configured Notowa Blog feed in a branch build
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,7 +45,7 @@ jobs:
         run: npm ci
 
       - name: Fetch Notowa Blog articles
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || inputs.verify_notowa_feed
         id: notowa
         env:
           NOTOWA_BLOG_ORIGIN: ${{ vars.NOTOWA_BLOG_ORIGIN }}
