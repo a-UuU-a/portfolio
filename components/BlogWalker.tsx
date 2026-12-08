@@ -79,13 +79,19 @@ export default function BlogWalker() {
     // Choose after hydration, while hidden, to keep the static HTML consistent.
     setVariant(chooseWalkerVariant());
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const article = layer.parentElement?.querySelector("#blog-article-content");
     const pageGeometry = () => {
       const rect = layer.getBoundingClientRect();
       const origin = { x: rect.left + window.scrollX, y: rect.top + window.scrollY };
-      return { origin, bounds: createWalkBounds(rect.width, rect.height, origin) };
+      const articleHeight = article ? article.getBoundingClientRect().bottom - rect.top : rect.height;
+      return {
+        origin,
+        bounds: createWalkBounds(rect.width, Math.min(rect.height, articleHeight), origin),
+        dragBounds: createWalkBounds(rect.width, rect.height, origin),
+      };
     };
-    let { origin, bounds } = pageGeometry();
-    boundsRef.current = bounds;
+    let { origin, bounds, dragBounds } = pageGeometry();
+    boundsRef.current = dragBounds;
     let atHome = false;
     try { atHome = localStorage.getItem(HOME_STORAGE_KEY) === "1"; } catch {}
     const state = createWalker(bounds, atHome, {
@@ -104,13 +110,15 @@ export default function BlogWalker() {
     let disposed = false;
     let regions: ContentRegion[] = [];
     let field: WalkField | undefined;
-    const roots = Array.from(document.querySelectorAll("main, footer"));
+    const roots = article ? [article] : Array.from(document.querySelectorAll("main"));
     const updateGeometry = () => {
       if (!geometryDirty) return;
-      ({ origin, bounds } = pageGeometry());
-      boundsRef.current = bounds;
-      state.position = clampWalkPosition(state.position, bounds);
-      state.target = clampWalkPosition(state.target, bounds);
+      ({ origin, bounds, dragBounds } = pageGeometry());
+      boundsRef.current = dragBounds;
+      if (state.mode !== "dragging") {
+        state.position = clampWalkPosition(state.position, bounds);
+        state.target = clampWalkPosition(state.target, bounds);
+      }
       geometryDirty = false;
     };
     const updateField = () => {
@@ -178,6 +186,10 @@ export default function BlogWalker() {
       frame = 0;
       previousTime = 0;
       updateGeometry();
+      if (state.mode !== "dragging") {
+        state.position = clampWalkPosition(state.position, bounds);
+        state.target = clampWalkPosition(state.target, bounds);
+      }
       if (!canAnimate()) stopWalking();
       draw();
       if (canAnimate()) frame = requestAnimationFrame(animate);

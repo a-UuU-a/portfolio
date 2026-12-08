@@ -40,14 +40,16 @@ canvas {
 .blog-prose :is(.hljs-number, .hljs-symbol) { color: #9a511a; }
 .blog-prose :is(.hljs-comment, .hljs-quote) { color: #666b77; }
 .blog-prose :is(.hljs-title, .hljs-built_in, .hljs-tag, .hljs-name, .hljs-meta) { color: #315b9d; }
+.blog-prose a { position: relative; z-index: 41; }
+.blog-prose > :is(.markup-table, .markup-code) { margin-block: clamp(2rem, 4.5vw, 2.75rem); }
 .blog-prose .markup-code figcaption { margin-bottom: .4rem; font-size: .83rem; color: #626b79; }
 .blog-prose .markup-code pre { margin-top: 0; margin-bottom: 0; overflow-x: auto; }
 .blog-prose .markup-table { max-width: 100%; overflow-x: auto; }
-.blog-prose .markup-table table { table-layout: auto; }
+.blog-prose .markup-table table { margin-block: 0; table-layout: auto; }
 .blog-prose .markup-table caption { text-align: start; color: #4b5563; margin-bottom: .4rem; }
 .blog-prose .markup-table :is(th, td) { min-width: 4.5rem; padding: .45rem .65rem; border: 1px solid #e5e7eb; }
 .blog-prose .markup-table th { background: #f7f8fa; }
-.blog-prose .blog-sketch { margin-top: .75rem; text-align: center; }
+.blog-prose .blog-sketch { margin-top: 1.25rem; text-align: center; }
 .blog-prose .blog-sketch button { padding: .35rem .65rem; border: 1px solid #e5e7eb; border-radius: .375rem; font-size: .82rem; color: #374151; }
 .blog-prose .blog-sketch button:hover { background: #f7f8fa; }
 .blog-prose .blog-sketch button:disabled { opacity: .6; }
