@@ -41,6 +41,8 @@ canvas {
 .blog-prose :is(.hljs-comment, .hljs-quote) { color: #666b77; }
 .blog-prose :is(.hljs-title, .hljs-built_in, .hljs-tag, .hljs-name, .hljs-meta) { color: #315b9d; }
 .blog-prose a { position: relative; z-index: 41; }
+.blog-related-articles a { position: relative; z-index: 41; background: #fff; }
+.blog-related-articles a:hover { background: #f9fafb; }
 .blog-prose > :is(.markup-table, .markup-code) { margin-block: clamp(2rem, 4.5vw, 2.75rem); }
 .blog-prose .markup-code figcaption { margin-bottom: .4rem; font-size: .83rem; color: #626b79; }
 .blog-prose .markup-code pre { margin-top: 0; margin-bottom: 0; overflow-x: auto; }

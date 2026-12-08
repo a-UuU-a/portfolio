@@ -13,6 +13,7 @@ new Function('module', 'exports', compiled)(compiledModule, compiledModule.expor
 const {
   WALKER_SIZE, createWalkField, createWalkBounds, clampWalkPosition, createWalker,
   advanceWalker, fallWalker, isHomeDrop, dropWalker, wakeWalker,
+  canWalkAt, nearestWalkPosition, stepTowardWalkPosition,
 } = compiledModule.exports;
 
 function randomSeed(seed) {
@@ -113,4 +114,36 @@ test('content covering the viewport cannot trap the character or block manual dr
   state.position = { x: 150, y: 300 };
   advanceWalker(state, bounds, 0.1, random, field);
   assert.deepEqual(state.position, { x: 150, y: 300 });
+});
+
+test('a related card blocks the character while leaving room to walk beside it', () => {
+  const bounds = createWalkBounds(480, 850);
+  const cards = [{ left: 130, top: 240, right: 290, bottom: 390 }];
+  const state = createWalker(bounds, false, { x: 81, y: 270 });
+  state.mode = 'walking';
+  state.speed = 24;
+  state.remaining = 6;
+  state.turnRemaining = 0.3;
+  const random = randomSeed(9);
+  advanceWalker(state, bounds, 0.1, random, undefined, cards);
+  assert.deepEqual(state.position, { x: 81, y: 270 });
+  for (let frame = 0; frame < 650; frame++) {
+    advanceWalker(state, bounds, 1 / 30, random, undefined, cards);
+    assert.ok(canWalkAt(state.position, cards));
+  }
+  assert.ok(Math.hypot(state.position.x - 81, state.position.y - 270) > 20);
+});
+
+test('resizing keeps a valid document position and eases to the closest free point when needed', () => {
+  const bounds = createWalkBounds(390, 980);
+  const cards = [{ left: 120, top: 300, right: 340, bottom: 430 }];
+  const unchanged = { x: 64, y: 350 };
+  assert.deepEqual(nearestWalkPosition(unchanged, bounds, cards), unchanged);
+  const before = { x: 690, y: 350 };
+  const target = nearestWalkPosition(before, bounds, cards);
+  assert.deepEqual(target, { x: bounds.right, y: 430 });
+  let position = stepTowardWalkPosition(before, target, 1 / 60);
+  assert.ok(position.x < before.x && position.x > target.x);
+  for (let frame = 0; frame < 80; frame++) position = stepTowardWalkPosition(position, target, 1 / 60);
+  assert.deepEqual(position, target);
 });

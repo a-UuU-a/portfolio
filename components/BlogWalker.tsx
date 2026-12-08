@@ -7,10 +7,10 @@ import BlogCyclistSprite from "@/components/BlogCyclistSprite";
 import {
   advanceWalker, clampWalkPosition, createWalkBounds, createWalker, dropWalker,
   fallWalker, isHomeDrop, wakeWalker, chooseWalkerVariant,
-  createWalkField, walkerViewForHeading, WALKER_SIZE, WALK_FRAMES, WALK_STRIDE,
-  type ContentRegion, type HomeBounds, type WalkerMode, type WalkerState, type WalkField, type WalkBounds, type WalkerView, type WalkerVariant,
+  createWalkField, nearestWalkPosition, stepTowardWalkPosition, walkerViewForHeading, WALKER_SIZE, WALK_FRAMES, WALK_STRIDE,
+  type ContentRegion, type HomeBounds, type WalkerMode, type WalkerState, type WalkField, type WalkBounds, type WalkPoint, type WalkerView, type WalkerVariant,
 } from "@/lib/blog-walker";
-import { readContentRegions } from "@/lib/blog-walker-content";
+import { readCardObstacles, readContentRegions } from "@/lib/blog-walker-content";
 
 const HOME_STORAGE_KEY = "blog-walker:home";
 type Gesture = {
@@ -80,24 +80,21 @@ export default function BlogWalker() {
     setVariant(chooseWalkerVariant());
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const article = layer.parentElement?.querySelector("#blog-article-content");
+    const related = layer.parentElement?.querySelector(".blog-related-articles");
     const pageGeometry = () => {
       const rect = layer.getBoundingClientRect();
       const origin = { x: rect.left + window.scrollX, y: rect.top + window.scrollY };
-      const articleHeight = article ? article.getBoundingClientRect().bottom - rect.top : rect.height;
-      return {
-        origin,
-        bounds: createWalkBounds(rect.width, Math.min(rect.height, articleHeight), origin),
-        dragBounds: createWalkBounds(rect.width, rect.height, origin),
-      };
+      return { origin, bounds: createWalkBounds(rect.width, rect.height, origin) };
     };
-    let { origin, bounds, dragBounds } = pageGeometry();
-    boundsRef.current = dragBounds;
+    let { origin, bounds } = pageGeometry();
+    let obstacles = readCardObstacles(related);
+    boundsRef.current = bounds;
     let atHome = false;
     try { atHome = localStorage.getItem(HOME_STORAGE_KEY) === "1"; } catch {}
-    const state = createWalker(bounds, atHome, {
+    const state = createWalker(bounds, atHome, nearestWalkPosition({
       x: bounds.left + 16,
       y: window.scrollY + window.innerHeight - WALKER_SIZE - 12,
-    });
+    }, bounds, obstacles));
     stateRef.current = state;
     let frame = 0;
     let previousTime = 0;
@@ -110,19 +107,27 @@ export default function BlogWalker() {
     let disposed = false;
     let regions: ContentRegion[] = [];
     let field: WalkField | undefined;
-    const roots = article ? [article] : Array.from(document.querySelectorAll("main"));
+    let adjustment: WalkPoint | undefined;
+    const contentRoots = article ? [article] : Array.from(document.querySelectorAll("main"));
+    const roots = related ? [...contentRoots, related] : contentRoots;
+    const planAdjustment = () => {
+      adjustment = undefined;
+      if (state.mode === "dragging" || state.mode === "home") return;
+      const next = nearestWalkPosition(state.position, bounds, obstacles);
+      if (state.position.x === next.x && state.position.y === next.y) return;
+      if (preference.matches) state.position = next;
+      else adjustment = next;
+    };
     const updateGeometry = () => {
       if (!geometryDirty) return;
-      ({ origin, bounds, dragBounds } = pageGeometry());
-      boundsRef.current = dragBounds;
-      if (state.mode !== "dragging") {
-        state.position = clampWalkPosition(state.position, bounds);
-        state.target = clampWalkPosition(state.target, bounds);
-      }
+      ({ origin, bounds } = pageGeometry());
+      boundsRef.current = bounds;
+      obstacles = readCardObstacles(related);
+      planAdjustment();
       geometryDirty = false;
     };
     const updateField = () => {
-      if (contentDirty) { regions = readContentRegions(roots); contentDirty = false; }
+      if (contentDirty) { regions = readContentRegions(contentRoots); contentDirty = false; }
       // Keep a document-space section around the character rather than a grid for a long article.
       if (!field || state.position.y < field.bounds.top + 64 && field.bounds.top > bounds.top
         || state.position.y > field.bounds.bottom - 64 && field.bounds.bottom < bounds.bottom) fieldDirty = true;
@@ -159,6 +164,7 @@ export default function BlogWalker() {
     };
     const canAnimate = () => !document.hidden && inView() && state.mode !== "home" && state.mode !== "dragging"
       && (!preference.matches || state.mode === "fallen");
+    const canRun = () => !document.hidden && (adjustment !== undefined || canAnimate());
     const stopWalking = () => {
       if (state.mode === "walking") {
         state.mode = "resting";
@@ -168,31 +174,31 @@ export default function BlogWalker() {
     const animate = (now: number) => {
       frame = 0;
       updateGeometry();
-      if (!canAnimate()) {
-        stopWalking();
-        draw();
-        return;
-      }
       const seconds = previousTime ? (now - previousTime) / 1000 : 0;
       previousTime = now;
-      updateField();
-      advanceWalker(state, bounds, seconds, Math.random, field);
-      if (!canAnimate()) stopWalking();
+      if (adjustment && !document.hidden) {
+        state.position = stepTowardWalkPosition(state.position, adjustment, seconds);
+        if (state.position === adjustment) adjustment = undefined;
+      } else if (canAnimate()) {
+        updateField();
+        advanceWalker(state, bounds, seconds, Math.random, field, obstacles);
+      }
+      if (!adjustment && !canAnimate()) stopWalking();
       draw();
-      if (canAnimate()) frame = requestAnimationFrame(animate);
+      if (canRun()) frame = requestAnimationFrame(animate);
     };
     const refresh = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      previousTime = 0;
       updateGeometry();
-      if (state.mode !== "dragging") {
-        state.position = clampWalkPosition(state.position, bounds);
-        state.target = clampWalkPosition(state.target, bounds);
+      planAdjustment();
+      if (!canRun()) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        stopWalking();
+      } else if (!frame) {
+        previousTime = 0;
+        frame = requestAnimationFrame(animate);
       }
-      if (!canAnimate()) stopWalking();
       draw();
-      if (canAnimate()) frame = requestAnimationFrame(animate);
     };
     const contentChanged = () => {
       contentDirty = true;

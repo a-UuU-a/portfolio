@@ -109,7 +109,7 @@ function angleDifference(to: number, from: number) {
   return ((to - from + Math.PI) % TAU + TAU) % TAU - Math.PI;
 }
 
-function chooseHeading(state: WalkerState, bounds: WalkBounds, field: WalkField | undefined, random: () => number) {
+function chooseHeading(state: WalkerState, bounds: WalkBounds, field: WalkField | undefined, random: () => number, obstacles: readonly WalkBounds[]) {
   const turns = [-Math.PI, -2.4, -1.8, -1.2, -0.6, -0.3, 0, 0.3, 0.6, 1.2, 1.8, 2.4];
   const avoidance = state.exploring ? 0.18 : 2;
   const candidates = turns.map(turn => {
@@ -120,12 +120,13 @@ function chooseHeading(state: WalkerState, bounds: WalkBounds, field: WalkField 
     const farCost = sampleWalkField(field, far);
     const edge = Math.hypot(far.x - clampWalkPosition(far, bounds).x, far.y - clampWalkPosition(far, bounds).y);
     const cost = 0.4 * nearCost + 0.6 * farCost;
-    // Every content direction retains a nonzero probability. Only the page is a boundary.
-    const weight = Math.exp(2.4 * Math.cos(turn) - avoidance * cost - edge * 0.15);
+    const blocked = !canWalkAt(clampWalkPosition(near, bounds), obstacles);
+    const weight = blocked ? 0 : Math.exp(2.4 * Math.cos(turn) - avoidance * cost - edge * 0.15);
     return { heading, weight };
   });
   let pick = random() * candidates.reduce((sum, candidate) => sum + candidate.weight, 0);
-  const selected = candidates.find(candidate => { pick -= candidate.weight; return pick <= 0; }) || candidates[candidates.length - 1];
+  const selected = candidates.find(candidate => { pick -= candidate.weight; return candidate.weight > 0 && pick <= 0; })
+    ?? { heading: state.heading + Math.PI };
   state.desiredHeading = selected.heading;
   state.target = clampWalkPosition({
     x: state.position.x + Math.cos(selected.heading) * 18,
@@ -152,13 +153,51 @@ export function clampWalkPosition(point: WalkPoint, bounds: WalkBounds): WalkPoi
   };
 }
 
+export function canWalkAt(point: WalkPoint, obstacles: readonly WalkBounds[]) {
+  return !obstacles.some(rect => point.x < rect.right && point.x + WALKER_SIZE > rect.left
+    && point.y < rect.bottom && point.y + WALKER_SIZE > rect.top);
+}
+
+export function nearestWalkPosition(point: WalkPoint, bounds: WalkBounds, obstacles: readonly WalkBounds[]): WalkPoint {
+  const clamped = clampWalkPosition(point, bounds);
+  if (canWalkAt(clamped, obstacles)) return clamped;
+  // A nearest accessible point lines up with the starting point or with a card or page edge.
+  const xs = [clamped.x, bounds.left, bounds.right];
+  const ys = [clamped.y, bounds.top, bounds.bottom];
+  for (const rect of obstacles) {
+    xs.push(rect.left - WALKER_SIZE, rect.right);
+    ys.push(rect.top - WALKER_SIZE, rect.bottom);
+  }
+  let nearest = clamped;
+  let distance = Infinity;
+  for (const x of xs) {
+    if (x < bounds.left || x > bounds.right) continue;
+    for (const y of ys) {
+      if (y < bounds.top || y > bounds.bottom) continue;
+      const candidate = (point.x - x) ** 2 + (point.y - y) ** 2;
+      if (candidate >= distance || !canWalkAt({ x, y }, obstacles)) continue;
+      nearest = { x, y };
+      distance = candidate;
+    }
+  }
+  return nearest;
+}
+
+export function stepTowardWalkPosition(from: WalkPoint, to: WalkPoint, seconds: number): WalkPoint {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (Math.hypot(dx, dy) < 0.75) return to;
+  const fraction = 1 - Math.exp(-15 * Math.max(0, Math.min(seconds, 0.1)));
+  return { x: from.x + dx * fraction, y: from.y + dy * fraction };
+}
+
 export function createWalker(bounds: WalkBounds, atHome = false, initialPosition?: WalkPoint): WalkerState {
   const position = clampWalkPosition(initialPosition || { x: Math.min(bounds.left + 16, bounds.right), y: bounds.bottom }, bounds);
   return { position, target: { ...position }, mode: atHome ? "home" : "resting", facing: 1, remaining: 0.7, distance: 0,
     heading: 0, desiredHeading: 0, turnRemaining: 0, speed: 0, exploring: false };
 }
 
-export function advanceWalker(state: WalkerState, bounds: WalkBounds, seconds: number, random = Math.random, field?: WalkField) {
+export function advanceWalker(state: WalkerState, bounds: WalkBounds, seconds: number, random = Math.random, field?: WalkField, obstacles: readonly WalkBounds[] = []) {
   if (state.mode === "home" || state.mode === "dragging") return;
   const elapsed = Math.max(0, Math.min(seconds, 0.1));
   state.remaining -= elapsed;
@@ -174,7 +213,7 @@ export function advanceWalker(state: WalkerState, bounds: WalkBounds, seconds: n
   if (state.mode === "resting") {
     if (state.remaining > 0) return;
     state.exploring = random() < EXPLORATION_CHANCE;
-    chooseHeading(state, bounds, field, random);
+    chooseHeading(state, bounds, field, random, obstacles);
     state.mode = "walking";
     state.distance = 0;
     state.speed = 0;
@@ -183,7 +222,7 @@ export function advanceWalker(state: WalkerState, bounds: WalkBounds, seconds: n
   }
 
   state.turnRemaining -= elapsed;
-  if (state.turnRemaining <= 0) chooseHeading(state, bounds, field, random);
+  if (state.turnRemaining <= 0) chooseHeading(state, bounds, field, random, obstacles);
   const turn = angleDifference(state.desiredHeading, state.heading);
   const maxTurn = Math.PI * 0.85 * elapsed;
   state.heading += Math.max(-maxTurn, Math.min(maxTurn, turn * (1 - Math.exp(-4 * elapsed))));
@@ -202,8 +241,12 @@ export function advanceWalker(state: WalkerState, bounds: WalkBounds, seconds: n
     state.turnRemaining = 0;
   }
   const position = clampWalkPosition(next, bounds);
-  state.distance += Math.hypot(position.x - state.position.x, position.y - state.position.y);
-  state.position = position;
+  if (canWalkAt(position, obstacles)) {
+    state.distance += Math.hypot(position.x - state.position.x, position.y - state.position.y);
+    state.position = position;
+  } else {
+    state.speed = 0;
+  }
   // Avoid repeatedly flipping the sprite while its direction is almost vertical.
   if (Math.cos(state.heading) > 0.3) state.facing = 1;
   else if (Math.cos(state.heading) < -0.3) state.facing = -1;

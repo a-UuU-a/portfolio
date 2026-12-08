@@ -85,7 +85,7 @@ export default async function BlogPostPage({ params }: Props) {
         />
         {post.contentHtml?.includes("<figure class=\"markup-code\" data-p5-sketch>") && <BlogSketches articleId="blog-article-content" />}
 
-        {related.length > 0 && <section className="mt-16 border-t border-gray-100 pt-8" aria-labelledby="related-blog-articles">
+        {related.length > 0 && <section className="blog-related-articles mt-16 border-t border-gray-100 pt-8" aria-labelledby="related-blog-articles">
           <h2 id="related-blog-articles" className="mb-4 text-lg font-light tracking-wide">関連する記事</h2>
           <BlogCards posts={related} />
         </section>}

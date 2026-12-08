@@ -1,14 +1,25 @@
-import type { ContentRegion } from "./blog-walker";
+import type { ContentRegion, WalkBounds } from "./blog-walker";
+
+function documentBounds(rect: DOMRect, padding = 0): WalkBounds {
+  return {
+    left: rect.left + window.scrollX - padding, right: rect.right + window.scrollX + padding,
+    top: rect.top + window.scrollY - padding, bottom: rect.bottom + window.scrollY + padding,
+  };
+}
+
+export function readCardObstacles(section: Element | null | undefined): WalkBounds[] {
+  return Array.from(section?.querySelectorAll("a[href]") ?? []).flatMap(card => {
+    const rect = card.getBoundingClientRect();
+    return rect.width && rect.height ? [documentBounds(rect, 3)] : [];
+  });
+}
 
 // Store document coordinates so scrolling does not require measuring the DOM again.
 export function readContentRegions(roots: Element[]): ContentRegion[] {
   const regions: ContentRegion[] = [];
   const add = (rect: DOMRect, strength: number) => {
     if (rect.width < 1 || rect.height < 1) return;
-    regions.push({
-      left: rect.left + window.scrollX, right: rect.right + window.scrollX,
-      top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY, strength,
-    });
+    regions.push({ ...documentBounds(rect), strength });
   };
   for (const root of roots) {
     const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
