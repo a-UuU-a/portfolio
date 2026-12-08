@@ -1,4 +1,4 @@
-import { getAllPosts, getPostBySlugWithHtml } from "@/lib/posts";
+import { getAllPosts, legacyPostUrls } from "@/lib/posts";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -10,19 +10,33 @@ type Props = {
 };
 
 export async function generateStaticParams() {
-  return getAllPosts().map(({ slug }) => ({ slug }));
+  const slugs = new Set(getAllPosts().map(post => post.slug));
+  for (const [legacy, canonical] of Object.entries(legacyPostUrls)) {
+    if (slugs.has(canonical)) slugs.add(legacy);
+  }
+  return Array.from(slugs, slug => ({ slug }));
 }
 
-export default async function BlogPostPage({ params }: Props) {
+export default function BlogPostPage({ params }: Props) {
   const { slug } = params;
-  const post = await getPostBySlugWithHtml(slug);
-
-  if (!post) return notFound();
   const posts = new Map(getAllPosts().map(item => [item.slug, item]));
-  const related = post.relatedSlugs?.length ? post.relatedSlugs.flatMap(id => {
+  const canonical = Object.entries(legacyPostUrls).find(([legacy]) => slug === legacy)?.[1];
+  if (canonical && posts.has(canonical)) {
+    const path = `/blog/${canonical}/`;
+    const destination = (process.env.NEXT_PUBLIC_BASE_PATH || "") + path;
+    return (
+      <main className="mx-auto max-w-4xl px-6 py-16">
+        <meta httpEquiv="refresh" content={`0;url=${destination}`} />
+        <Link href={path}>記事を開く</Link>
+      </main>
+    );
+  }
+  const post = posts.get(slug);
+  if (!post) return notFound();
+  const related = post.relatedSlugs.flatMap(id => {
     const match = posts.get(id);
     return match ? [match] : [];
-  }) : [];
+  });
 
   return (
     <div className="min-h-screen bg-white text-gray-900 font-thin">
@@ -50,10 +64,10 @@ export default async function BlogPostPage({ params }: Props) {
         {/* Article Header */}
         <header className="mb-16 text-center">
           <h1 className="text-3xl font-thin tracking-wider mb-4">
-            {post.frontmatter.title}
+            {post.title}
           </h1>
           <p className="text-sm text-gray-500 font-light">
-            {post.frontmatter.date}
+            {post.date}
           </p>
         </header>
 
@@ -81,9 +95,9 @@ export default async function BlogPostPage({ params }: Props) {
             [&_video]:mx-auto [&_video]:w-full [&_video]:max-w-2xl
             [&_audio]:mx-auto [&_audio]:max-w-full
             [&_.outline-item]:pl-[calc(var(--depth)*1.25rem)] [&_.outline-marker]:mr-2"
-          dangerouslySetInnerHTML={{ __html: post.contentHtml || "" }}
+          dangerouslySetInnerHTML={{ __html: post.contentHtml }}
         />
-        {post.contentHtml?.includes("<figure class=\"markup-code\" data-p5-sketch>") && <BlogSketches articleId="blog-article-content" />}
+        {post.contentHtml.includes("<figure class=\"markup-code\" data-p5-sketch>") && <BlogSketches articleId="blog-article-content" />}
 
         {related.length > 0 && <section className="blog-related-articles mt-16 border-t border-gray-100 pt-8" aria-labelledby="related-blog-articles">
           <h2 id="related-blog-articles" className="mb-4 text-lg font-light tracking-wide">関連する記事</h2>
