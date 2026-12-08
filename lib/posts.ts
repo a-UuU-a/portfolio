@@ -17,6 +17,8 @@ export type PostData = {
   content?: string;
   contentHtml?: string;
   cover?: string;
+  coverKind?: "image" | "p5" | "video" | "audio" | "pdf";
+  coverLabel?: string;
   relatedSlugs?: string[];
 };
 
@@ -26,6 +28,7 @@ const feedSchema = z.object({
   posts: z.array(z.object({
     slug: z.string().uuid(), title: z.string(), publishedAt: z.string().datetime(), excerpt: z.string(),
     contentHtml: z.string(), cover: z.string().url().optional(),
+    coverKind: z.enum(["image", "p5", "video", "audio", "pdf"]).optional(), coverLabel: z.string().optional(),
     relatedSlugs: z.array(z.string().uuid()),
   })),
 });
@@ -46,7 +49,7 @@ function markdownPost(filename: string): PostData {
   const { data, content } = matter(file);
   const image = /^!\[([^\]]*)\]\(([^\s)]+)\)/m.exec(content);
   return { slug: filename.slice(0, -3), frontmatter: data as PostFrontmatter, content,
-    cover: image?.[2] };
+    cover: image?.[2], coverKind: image ? "image" : undefined };
 }
 
 export async function getPostBySlugWithHtml(slug: string): Promise<PostData | undefined> {

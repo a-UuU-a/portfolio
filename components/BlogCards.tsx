@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { PostData } from "@/lib/posts";
+import BlogCardPreview from "./BlogCardPreview";
 
 export default function BlogCards({ posts }: { posts: PostData[] }) {
   return <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
@@ -10,9 +11,7 @@ export default function BlogCards({ posts }: { posts: PostData[] }) {
           <h2 className="line-clamp-2 text-base font-light leading-snug text-gray-900 sm:text-lg">{post.frontmatter.title}</h2>
           <ArrowUpRight size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-gray-400" />
         </div>
-        {post.cover && <div className="my-2 min-h-0 flex-1 overflow-hidden rounded bg-gray-50">
-          <img src={post.cover} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-contain" />
-        </div>}
+        <BlogCardPreview cover={post.cover} coverKind={post.coverKind} coverLabel={post.coverLabel}/>
         {!post.cover && post.frontmatter.excerpt && <p className="mt-2 line-clamp-3 text-sm font-light leading-relaxed text-gray-600">{post.frontmatter.excerpt}</p>}
         <time dateTime={post.frontmatter.date} className="mt-auto pt-2 text-xs font-light text-gray-500">{post.frontmatter.date}</time>
       </Link>

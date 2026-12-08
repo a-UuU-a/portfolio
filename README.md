@@ -20,6 +20,8 @@ GitHub Pagesの公開パスは `NEXT_PUBLIC_BASE_PATH=/portfolio` で設定し�
 
 WorkflowのActions variablesに `NOTOWA_BLOG_ORIGIN` を、Actions secretsに `NOTOWA_PORTFOLIO_FEED_TOKEN` を登録すると、静的ビルドにNotowa側で選んだ記事が加わります。両方が未設定の環境では `content/` の記事をビルドします。配備直前に取得した記事の世代を照合し、配備に成功した世代をNotowaへ通知します。
 
+Notowaから掲載した記事では `table:` の表と `code:` のシンタックスハイライトを表示します。`code:p5.js` は記事上で実行・停止でき、p5.js本体は実行ボタンを押したときに読み込みます。Blog一覧や関連ページのカードでは静止画のサムネイルを使います。
+
 ローカル確認は、検証用Notowaとフィードファイルを指定して行います。
 
 ```sh

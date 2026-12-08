@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import BlogCards from "@/components/BlogCards";
+import BlogSketches from "@/components/BlogSketches";
 
 type Props = {
   params: { slug: string };
@@ -58,7 +59,8 @@ export default async function BlogPostPage({ params }: Props) {
 
         {/* Article Content */}
         <article
-          className="prose prose-lg prose-gray max-w-none
+          id="blog-article-content"
+          className="blog-prose prose prose-lg prose-gray max-w-none
             prose-headings:font-light prose-headings:tracking-wide
             prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg
             prose-p:font-light prose-p:leading-relaxed prose-p:text-gray-600
@@ -81,6 +83,7 @@ export default async function BlogPostPage({ params }: Props) {
             [&_.outline-item]:pl-[calc(var(--depth)*1.25rem)] [&_.outline-marker]:mr-2"
           dangerouslySetInnerHTML={{ __html: post.contentHtml || "" }}
         />
+        {post.contentHtml?.includes("<figure class=\"markup-code\" data-p5-sketch>") && <BlogSketches articleId="blog-article-content" />}
 
         {related.length > 0 && <section className="mt-16 border-t border-gray-100 pt-8" aria-labelledby="related-blog-articles">
           <h2 id="related-blog-articles" className="mb-4 text-lg font-light tracking-wide">関連する記事</h2>
