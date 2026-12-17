@@ -7,7 +7,7 @@
 ## 公開版と保存版
 
 - `npm run cv` で公開版の [akira-murakami-cv.pdf](../public/cv/akira-murakami-cv.pdf) とビルド情報を更新します。日英のヘッダーとAboutから同じPDFを開けます。
-- [2026年12月7日の旧公開版](../public/cv/archive/akira-murakami-cv-2026-12-07.pdf) はAboutの旧版リンクから開けます。[2026年12月10日の応募版](akira-murakami-student-researcher-2027.pdf) はリポジトリの `cv/` に保存しています。どちらも再生成時に上書きしません。
+- [2026年12月7日の旧公開版](../public/cv/archive/akira-murakami-cv-2026-12-07.pdf) は従来のURLで保管し、ホームページには最新版だけを掲載します。[2026年12月10日の応募版](akira-murakami-student-researcher-2027.pdf) はリポジトリの `cv/` に保存しています。どちらも再生成時に上書きしません。
 - `npm run cv:student` で、現在のデータから国内業績を発表先別の件数にまとめ、受賞を大学入学以降に絞った応募版を作れます。出力先は `cv/.cache/akira-murakami-student-researcher-2027.pdf` です。
 
 ## 初回の準備

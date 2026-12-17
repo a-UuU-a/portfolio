@@ -225,12 +225,7 @@ export default function Portfolio({ locale }: { locale: Locale }) {
             <div className="space-y-6">
               <h1 className="text-2xl font-light tracking-wide">{copy.name}</h1>
               <p lang="en" className="text-gray-600 font-light leading-relaxed text-lg">{copy.biography}</p>
-              <div className="flex flex-wrap items-baseline gap-x-5 gap-y-3">
-                <a href={portfolioAssetPath("cv/akira-murakami-cv.pdf")} target="_blank" rel="noopener noreferrer" aria-label={copy.cvLink} className="inline-flex items-center gap-2.5 rounded-sm border-b border-gray-400 pb-2 text-sm font-light text-gray-800 transition-colors hover:border-black hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"><FileText size={17} aria-hidden="true" /><span>{copy.cv}</span><ExternalLink size={13} aria-hidden="true" /></a>
-                <a href={portfolioAssetPath("cv/archive/akira-murakami-cv-2026-12-07.pdf")} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-light text-gray-500 hover:text-black hover:underline">
-                  {copy.previousCv}<ExternalLink size={13} aria-hidden="true" />
-                </a>
-              </div>
+              <a href={portfolioAssetPath("cv/akira-murakami-cv.pdf")} target="_blank" rel="noopener noreferrer" aria-label={copy.cvLink} className="inline-flex items-center gap-2.5 rounded-sm border-b border-gray-400 pb-2 text-sm font-light text-gray-800 transition-colors hover:border-black hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"><FileText size={17} aria-hidden="true" /><span>{copy.cv}</span><ExternalLink size={13} aria-hidden="true" /></a>
             </div>
             <div className="aspect-square rounded-lg overflow-hidden relative"><GlitchImage src={portfolioAssetPath("akira.jpeg")} alt={copy.portrait} className="object-cover" /></div>
           </div>
