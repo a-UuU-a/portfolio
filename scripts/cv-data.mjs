@@ -57,6 +57,25 @@ const groupHeadings = {
   domesticConferences: { section: "Research Publications (Japanese)", title: "Conference Presentations & Demonstrations · non refereed" },
 };
 
+const japaneseVenueNames = {
+  "ゲーム学会論文誌": "Journal of Game Amusement Society (2020)",
+  "第30回日本バーチャルリアリティ学会大会 (VRSJ’25)": "30th Annual Conference of the Virtual Reality Society of Japan (VRSJ 2025)",
+  "第34回インタラクティブシステムとソフトウェアに関するワークショップ (WISS’26)": "34th Workshop on Interactive Systems and Software (WISS 2026)",
+  "第32回インタラクティブシステムとソフトウェアに関するワークショップ (WISS’24)": "32nd Workshop on Interactive Systems and Software (WISS 2024)",
+  "「ゲームと教育」研究部会第12回研究会": "12th Game and Education Research Division Workshop, Game Amusement Society (2019)",
+  "ゲーム学会第18回全国大会": "18th National Convention of the Game Amusement Society (2019)",
+};
+
+function summarizeJapaneseVenues(publications) {
+  const counts = new Map();
+  for (const publication of publications) {
+    const venue = publication.venue.split("，", 1)[0];
+    const name = japaneseVenueNames[venue] ?? venue;
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return Array.from(counts, ([name, count]) => ({ name, count }));
+}
+
 export function makeCvData(portfolio, asOf, website) {
   const entryLink = (entry) => entry.cv?.link ?? entry.links?.[0]?.href ?? "";
   const mapEntry = (entry) => ({
@@ -107,9 +126,11 @@ export function makeCvData(portfolio, asOf, website) {
     skills: portfolio.cvSkills,
     publicationGroups: Object.entries(groupHeadings).map(([id, headings]) => {
       const group = portfolio.publicationGroups.find((item) => item.id === id);
+      const sortedPubs = [...group.publications].sort((a, b) => b.year - a.year);
       return {
         ...headings, id,
-        publications: [...group.publications].sort((a, b) => b.year - a.year).map((pub, index) => ({
+        ...(group.language === "ja" && { venues: summarizeJapaneseVenues(sortedPubs) }),
+        publications: sortedPubs.map((pub, index) => ({
           title: pub.title, authors: authorParts(pub.authors), venue: pub.venue, link: pub.link || "",
           authorNote: pub.authorNote?.en || "",
           number: index + 1,

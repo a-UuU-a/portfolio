@@ -21,10 +21,13 @@ test("the public CV combines selected projects and skills with the full awards a
   assert.equal(origami.paperUrl, portfolio.intlConferences.find((pub) => pub.id === "origamiwalls").link);
 });
 
-test("the WISS 2026 demos retain author order, equal credit and links in the public PDF", async () => {
+test("the website uses the WISS 2024 citation format for both WISS 2026 demos", () => {
   const cv = makeCvData(portfolio, "2026-12-18", website);
   const group = cv.publicationGroups.find((item) => item.id === "domesticConferences");
   const demos = group.publications.filter((pub) => pub.link.includes("/WISS2026Proceedings/"));
+  const wiss2024 = group.publications.find((pub) => pub.link.includes("/WISS2024Proceedings/"));
+  const venue = wiss2024.venue.replace("第32回", "第34回").replace("WISS’24", "WISS’26").replace("2024年", "2026年");
+  assert.deepEqual(demos.map((pub) => pub.venue), [venue, venue]);
   assert.deepEqual(demos.map((pub) => pub.link.split("/").pop()), ["1-A09.pdf", "2-B10.pdf"]);
   assert.deepEqual(demos.map((pub) => pub.authors.map((part) => part.text).join("")), [
     "村上 聡†，畠山 幸大†，大岡 凌†，藤田 和之，Guanghan Zhao，北村 喜文",
@@ -32,6 +35,20 @@ test("the WISS 2026 demos retain author order, equal credit and links in the pub
   ]);
   assert.match(demos[0].authorNote, /contributed equally/);
   assert.equal(demos[1].authorNote, "");
+});
+
+test("the CV counts Japanese publications by venue and keeps individual paper links for international work", async () => {
+  const cv = makeCvData(portfolio, "2026-12-18", website);
+  const domestic = cv.publicationGroups.filter((group) => group.venues);
+  assert.deepEqual(domestic.map((group) => group.id), ["domesticJournals", "domesticConferences"]);
+  for (const group of domestic) {
+    assert.equal(group.venues.reduce((sum, venue) => sum + venue.count, 0), group.publications.length);
+  }
+  const conferences = domestic.find((group) => group.id === "domesticConferences");
+  assert.deepEqual(conferences.venues.filter((venue) => venue.name.includes("WISS")), [
+    { name: "34th Workshop on Interactive Systems and Software (WISS 2026)", count: 2 },
+    { name: "32nd Workshop on Interactive Systems and Software (WISS 2024)", count: 1 },
+  ]);
   const pdf = await PDFDocument.load(readFileSync(new URL("../public/cv/akira-murakami-cv.pdf", import.meta.url)));
   const links = new Set();
   for (const page of pdf.getPages()) {
@@ -41,7 +58,10 @@ test("the WISS 2026 demos retain author order, equal credit and links in the pub
       if (url) links.add(url.decodeText());
     }
   }
-  for (const demo of demos) assert.ok(links.has(demo.link), demo.link);
+  for (const pub of conferences.publications) {
+    if (pub.link) assert.equal(links.has(pub.link), false, pub.link);
+  }
+  for (const project of cv.projects) assert.ok(links.has(project.paperUrl), project.paperUrl);
 });
 
 test("the shared source retains every research publication, author, and Japanese title", () => {

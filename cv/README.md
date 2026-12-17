@@ -1,6 +1,6 @@
 # Academic CV
 
-英語の研究用CVです。経歴・業績はWebサイトと同じ `lib/portfolio-data.ts` から読み込み、`main.typ` で組版します。日本語の論文は原題・著者名を保持し、`Research Publications (Japanese)` にまとめます。
+英語の研究用CVです。経歴・業績はWebサイトと同じ `lib/portfolio-data.ts` から読み込み、`main.typ` で組版します。公開版・応募版ともに `Research Publications (Japanese)` には国内の掲載誌・学会ごとの件数を表示します。各論文の原題・著者名・リンクはWebサイトで確認できます。
 
 公開版には研究関心、学歴、研究開発経験、代表プロジェクト、スキル、日英の研究業績、奨学金・研究費、受賞、学会活動を掲載します。`otherWritings` はWebサイトに残し、CVには含めません。
 
@@ -21,7 +21,7 @@ npm run cv:setup
 
 ## 実績を追加してPDFを更新する
 
-1. `lib/portfolio-data.ts` の該当する配列に経歴・業績を追加します。
+1. `lib/portfolio-data.ts` の該当する配列に経歴・業績を追加します。新しい国内の掲載誌・学会は `scripts/cv-data.mjs` の `japaneseVenueNames` に英語名を登録します。集計には `venue` の最初の全角コンマまでの名称を使います。
 2. 次を実行します。
 
 ```sh

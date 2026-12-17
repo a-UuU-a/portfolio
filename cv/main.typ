@@ -9,6 +9,7 @@
 #let page-margins = (top: 21mm, bottom: 21mm, left: 24mm, right: 24mm)
 #let page-body-height = 297mm - page-margins.top - page-margins.bottom
 #let data = json(sys.inputs.at("data", default: ".cache/data.json"))
+#let compact = data.at("compact", default: false)
 
 #set document(
   title: data.profile.name + " — Curriculum Vitae",
@@ -41,7 +42,7 @@
   #text(font: heading-font, size: 11.9pt, weight: "bold")[#it.body]
 ]
 
-#let timeline(date, body) = block(below: 13pt, breakable: false)[
+#let timeline(date, body, spacing: 13pt) = block(below: spacing, breakable: false)[
   #grid(
     columns: (date-width, 1fr), column-gutter: 6mm,
     text(9.8pt, number-width: "tabular")[#date],
@@ -64,15 +65,15 @@
   })
 }
 
-#let paper(pub) = block(below: if pub.japanese { 13pt } else { 10pt }, breakable: false)[
+#let paper(pub) = block(below: 10pt, breakable: false)[
   #grid(
     columns: (7mm, 1fr), column-gutter: 3mm,
     text(9pt, number-width: "tabular")[\[#pub.number\]],
     [
-      #set par(leading: if pub.japanese { 6pt } else { 4.2pt })
+      #set par(leading: 4.2pt)
       #for part in pub.authors {
         if part.self { strong(part.text) } else { part.text }
-      }#text(".")#h(0.25em, weak: true)#if pub.link != "" { external-link(pub.link, pub.title) } else { pub.title }#text(".")#h(0.25em, weak: true)#if pub.japanese { pub.venue } else { emph(pub.venue) }
+      }#text(".")#h(0.25em, weak: true)#if pub.link != "" { external-link(pub.link, pub.title) } else { pub.title }#text(".")#h(0.25em, weak: true)#emph(pub.venue)
       #if pub.authorNote != "" [
         #v(4pt)
         #text(9pt, fill: muted)[#pub.authorNote]
@@ -85,7 +86,7 @@
   )
 ]
 
-#let entry(item) = timeline(item.date)[
+#let entry(item) = timeline(item.date, spacing: if compact { 13pt } else { 7.5pt })[
   #linked-title(item.title, item.link)
   #if item.upcoming [ #text(9pt, fill: muted)[#emph[(upcoming)]]]
   #if item.funding != "" [#linebreak()#item.funding]
@@ -181,7 +182,6 @@
   )
 ]
 
-#let compact = data.at("compact", default: false)
 #let current-section = ""
 #for group in data.publicationGroups {
   if "venues" in group { continue }
