@@ -24,6 +24,7 @@ export const portfolioCopy = {
     blog: "Blog",
     cv: "CV",
     cvLink: "CVを開く（新しいタブ）",
+    previousCv: "旧版のCV（2026年12月7日）",
     publicationHeadings: {
       intlJournals: "国際学術雑誌（査読あり）",
       domesticJournals: "国内学術雑誌（査読あり）",
@@ -52,6 +53,7 @@ export const portfolioCopy = {
     blog: "Blog (Japanese)",
     cv: "CV",
     cvLink: "Open CV (new tab)",
+    previousCv: "Previous CV (7 Dec 2026)",
     publicationHeadings: {
       intlJournals: "International Journals (Peer Reviewed)",
       domesticJournals: "Domestic Journals (Peer Reviewed)",

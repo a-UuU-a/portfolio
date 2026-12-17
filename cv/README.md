@@ -2,7 +2,13 @@
 
 英語の研究用CVです。経歴・業績はWebサイトと同じ `lib/portfolio-data.ts` から読み込み、`main.typ` で組版します。日本語の論文は原題・著者名を保持し、`Research Publications (Japanese)` にまとめます。
 
-研究関心、学歴、英語の研究業績、日本語の研究業績、受賞、奨学金・研究費、研究開発経験、学会活動を分けています。内容は本人のポートフォリオの情報に基づきます。`otherWritings` はWebサイトに残し、CVには含めません。
+公開版には研究関心、学歴、研究開発経験、代表プロジェクト、スキル、日英の研究業績、奨学金・研究費、受賞、学会活動を掲載します。`otherWritings` はWebサイトに残し、CVには含めません。
+
+## 公開版と保存版
+
+- `npm run cv` で公開版の [akira-murakami-cv.pdf](../public/cv/akira-murakami-cv.pdf) とビルド情報を更新します。日英のヘッダーとAboutから同じPDFを開けます。
+- [2026年12月7日の旧公開版](../public/cv/archive/akira-murakami-cv-2026-12-07.pdf) はAboutの旧版リンクから開けます。[2026年12月10日の応募版](akira-murakami-student-researcher-2027.pdf) はリポジトリの `cv/` に保存しています。どちらも再生成時に上書きしません。
+- `npm run cv:student` で、現在のデータから国内業績を発表先別の件数にまとめ、受賞を大学入学以降に絞った応募版を作れます。出力先は `cv/.cache/akira-murakami-student-researcher-2027.pdf` です。
 
 ## 初回の準備
 
@@ -44,7 +50,7 @@ npm run cv:check
 
 連絡先のアイコンは `cv/icons/` のSVGです。メール・Webサイト・Google Scholarのアイコンと文字をまとめてクリックできます。
 
-欧文本文・日付・論文にはCochineal、名前・見出しにはCabin Bold、連絡先にはInconsolataを使います。日本語はNoto Serif JPで補います。左右24 mm、上下23 mmの余白を取り、見出し・項目・段落の間隔を広げています。冒頭は所属と研究関心をまとめた文章にし、Research Interestsの見出しや右上のタイトルは置きません。
+欧文本文・日付・論文にはCochineal、名前・見出しにはCabin Bold、連絡先にはInconsolataを使います。日本語はNoto Serif JPで補います。左右24 mm、上下21 mmの余白を取ります。外部リンクには下線と矢印が付き、対応するPDFビューアではポインターを重ねるとハイライトされます。
 
 書体は `cv/fonts/` にライセンス付きで同梱しています。OSの書体を使わないため、別の環境でも同じ組版になります。新しい書体を追加するときはライセンスも同梱し、ビルドスクリプトの `inputs` に追加してください。
 
@@ -52,6 +58,7 @@ npm run cv:check
 
 - 氏名・メール・冒頭の紹介文 `cvIntroduction` は `profile`、学歴や実績は既存の配列を更新します。学歴では `university` があれば大学名を使い、指定がなければ `institution` を使います。
 - `profile.googleScholar` はホームページのContactとCVの両方で使います。
+- 代表プロジェクトは `cvProjects`、スキルは `cvSkills` で管理します。プロジェクトの `id` は論文の `id` に合わせます。受賞も掲載する場合は `awardId` に受賞の `id` を指定します。
 - 受賞・採択・活動にCV向けの簡潔な表現が必要な場合は、同じ項目の `cv.title` / `cv.details` に記載します。指定しない項目はWebサイトの英語表現を使います。
 - 査読区分、著者順、書誌情報は既存のポートフォリオの記載を引き継いでいます。
 - `eventDate` が生成日より先の場合、発表・学会活動に予定であることを表示します。

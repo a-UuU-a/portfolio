@@ -10,6 +10,16 @@ export async function loadPortfolio(file) {
   return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
 }
 
+export function asOfDate() {
+  const asOf = process.env.CV_DATE || new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date());
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf) || Number.isNaN(Date.parse(asOf)) || new Date(asOf).toISOString().slice(0, 10) !== asOf) {
+    throw new Error("CV_DATE must be a valid date in YYYY-MM-DD format.");
+  }
+  return asOf;
+}
+
 export function dateLabel(value) {
   if (!value) return "";
   if (/^\d{4}$/.test(value)) return value;
@@ -48,13 +58,15 @@ const groupHeadings = {
 };
 
 export function makeCvData(portfolio, asOf, website) {
+  const entryLink = (entry) => entry.cv?.link ?? entry.links?.[0]?.href ?? "";
   const mapEntry = (entry) => ({
     title: entry.cv?.title ?? entry.title.en,
     date: entry.period ? periodLabel(entry.period) : dateRangeLabel(entry.date, entry.endDate),
-    funding: entry.funding || "",
+    funding: entry.cv?.funding ?? entry.funding ?? "",
     details: entry.cv?.details ?? (entry.details || []).map((detail) => detail.en),
+    linkedDetails: entry.cv?.linkedDetails ?? [],
     location: entry.location || "",
-    link: entry.links?.[0]?.href || "",
+    link: entryLink(entry),
     upcoming: Boolean(entry.eventDate && entry.eventDate > asOf),
   });
   // Keep the original order for entries without dates rather than invent years.
@@ -66,6 +78,7 @@ export function makeCvData(portfolio, asOf, website) {
       if (!right) return -1;
       return right.localeCompare(left);
     }).map(({ entry }) => entry);
+  const publications = portfolio.publicationGroups.flatMap((group) => group.publications);
   return {
     updated: dateLabel(asOf),
     profile: { ...portfolio.profile, website, affiliation: portfolio.education[0].institution.en },
@@ -77,7 +90,21 @@ export function makeCvData(portfolio, asOf, website) {
       role: entry.role.en, company: entry.company, date: periodLabel(entry.period),
       description: entry.description.en.replace(/^I /, "").replace(/^worked /, "Worked ").replace(/^developed /, "Developed "),
       skills: entry.skills,
+      ...entry.cv,
     })),
+    projects: portfolio.cvProjects.map(({ id, awardId, ...project }) => {
+      const paper = publications.find((item) => item.id === id);
+      if (!paper?.link) throw new Error(`Missing linked publication for CV project: ${id}`);
+      const result = { ...project, paper: paper.title, paperUrl: paper.link };
+      if (awardId) {
+        const award = portfolio.awards.find((item) => item.id === awardId);
+        const url = award && entryLink(award);
+        if (!url || !award.relatedLabel) throw new Error(`Missing linked award: ${awardId}`);
+        result.award = { title: award.relatedLabel.en ?? award.relatedLabel, url };
+      }
+      return result;
+    }),
+    skills: portfolio.cvSkills,
     publicationGroups: Object.entries(groupHeadings).map(([id, headings]) => {
       const group = portfolio.publicationGroups.find((item) => item.id === id);
       return {

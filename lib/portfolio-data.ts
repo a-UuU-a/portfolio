@@ -10,7 +10,8 @@ export const profile = {
   cvIntroduction:
     "I am a Ph.D. student at the ICD Lab, Graduate School of Information Sciences, Tohoku University, advised by Prof. Yoshifumi Kitamura and Prof. Kazuyuki Fujita. " +
     "My research explores how physical and virtual workspaces can be adapted to people’s changing activities and needs. " +
-    "My recent work focuses on shape-changing robotic furniture and architectural systems for reconfigurable spaces, as well as AI-assisted spatial layout editing in XR.",
+    "My recent work focuses on shape-changing robotic furniture and architectural systems for reconfigurable spaces, as well as AI-assisted spatial layout editing in XR. " +
+    "My earlier research was in mathematics, specifically combinatorial game theory, which I studied under Dr. Ryohei Miyadera.",
   biography: {
     ja: "I am a doctoral student at the ICD Lab, Tohoku University. I am interested in the intersection of Architecture and Human-Computer Interaction (HCI).",
     en: "I am a doctoral student at the ICD Lab, Graduate School of Information Sciences, Tohoku University. I am interested in the intersection of architecture and Human-Computer Interaction (HCI).",
@@ -145,6 +146,33 @@ export const intlRefereedDemosPosters: Publication[] = [
   },
 ];
 export const domesticConferences: Publication[] = [
+  {
+    id: "ambixr-wiss-2026",
+    tags: ["AmbiXR", "WISS2026"],
+    relatedLabel: "AmbiXR (WISS 2026)",
+    title: "AmbiXR：自然言語によるXR空間編集における指示の曖昧さを解消するための適応的ユーザインタフェース提示",
+    authors:
+      "<strong><u>村上 聡</u></strong><sup>†</sup>，畠山 幸大<sup>†</sup>，大岡 凌<sup>†</sup>，藤田 和之，Guanghan Zhao，北村 喜文",
+    authorNote: {
+      ja: "† 村上 聡，畠山 幸大，大岡 凌は本研究に等しく貢献した．",
+      en: "† The first three authors contributed equally.",
+    },
+    venue: "第34回インタラクティブシステムとソフトウェアに関するワークショップ (WISS’26)，デモ発表 1-A09，2026年12月，新潟",
+    year: 2026,
+    link: "https://www.wiss.org/WISS2026Proceedings/data/demo/1-A09.pdf",
+    eventDate: "2026-12-09",
+  },
+  {
+    id: "vertical-drawing-wiss-2026",
+    tags: ["WISS2026"],
+    relatedLabel: { ja: "垂直描画面のリダイレクション", en: "Vertical drawing redirection" },
+    title: "傾斜可変な物理サーフェスを用いたバーチャル垂直描画面のリダイレクション",
+    authors: "竹内 開徒，藤田 和之，<strong><u>村上 聡</u></strong>，北村 喜文",
+    venue: "第34回インタラクティブシステムとソフトウェアに関するワークショップ (WISS’26)，デモ発表 2-B10，2026年12月，新潟",
+    year: 2026,
+    link: "https://www.wiss.org/WISS2026Proceedings/data/demo/2-B10.pdf",
+    eventDate: "2026-12-10",
+  },
   {
     id: "gaze-based-vibrotactile-feedback-2025",
     tags: ["VRSJ2025"],
@@ -281,6 +309,10 @@ type Experience = {
   company: string;
   role: LocalizedText;
   description: LocalizedText;
+  cv?: {
+    description: string;
+    project: { label: string; title: string; url: string };
+  };
   period: DatePeriod;
   skills: string[];
 };
@@ -293,6 +325,14 @@ export const experiences: Experience[] = [
     description: {
       ja: "触覚技術を活用した技能伝達に関する研究プロジェクトに参加し，企画から展示会向けのソフトウェアの開発までを担当しました．",
       en: "Contributed to research on haptic-based skill transfer, from project planning to the development of demonstration software showcased at CES 2025 and SXSW 2024.",
+    },
+    cv: {
+      description: "Helped plan research on haptic skill transfer and developed demo software showcased at SXSW 2024 and CES 2025.",
+      project: {
+        label: "NEDO-commissioned project",
+        title: "Development of a Bidirectional Remote Tactile Transmission AI System Using Ultrathin Haptic MEMS",
+        url: "https://www.nedo.go.jp/news/press/AA5_101832.html",
+      },
     },
     period: { start: "2021-10", end: "2025-11" },
     skills: ["iOS App Dev (Swift UI / AWS)", "VR App Dev (Unity)", "Web App Dev (Next.js / MUI / AWS)"],
@@ -406,11 +446,45 @@ export const works: Work[] = [
   },
 ];
 
+export const cvProjects = [
+  {
+    id: "ambixr",
+    name: "AmbiXR",
+    description: "Developed an XR authoring system that combines generative AI with adaptive visual controls for natural-language scene editing. When a command is ambiguous about the target, scope, destination, or degree of an edit, the system lets users clarify their intent directly in the scene.",
+    presentation: "ACM VRST 2026 (demo, co-first author)",
+    awardId: "vrst-2026-demo",
+    video: "https://www.youtube.com/watch?v=2hukgXpCj9U",
+  },
+  {
+    id: "origamiwalls",
+    name: "OrigamiWalls",
+    description: "Developed a mobile robotic partition for reconfiguring shared workspaces. Its Tachi–Miura origami structure enables continuous transitions between compact, curved, and flat forms and an expansion ratio of up to 660%, using a single reel-type linear actuator.",
+    presentation: "ACM DIS 2026 (full paper, first author)",
+    video: "https://www.youtube.com/watch?v=r2cFbPhy1Xk",
+  },
+];
+
+export const cvSkills = [
+  ["Programming Languages", "C, C#, Python, JavaScript, TypeScript, Swift"],
+  ["Web Frontend", "React/Next.js, Vue.js/Nuxt.js"],
+  ["Backend & Cloud", "Node.js, FastAPI, Flask, AWS, Firebase"],
+  ["iOS & XR", "SwiftUI, Unity"],
+  ["Development Tools", "Git, GitHub, Docker"],
+  ["Hardware Prototyping", "Electronic circuit prototyping, 3D printing, CAD (Fusion 360, KiCad)"],
+  ["Research Methods", "Interaction concept development, user study design and execution, statistical analysis"],
+];
+
 export type PortfolioEntry = TaggedContent & {
   id: string;
   title: LocalizedText;
   // Optional concise English wording for the CV; other entries use the website copy.
-  cv?: { title?: string; details?: string[] };
+  cv?: {
+    title?: string;
+    details?: string[];
+    linkedDetails?: { label: string; url: string; text: string }[];
+    funding?: string;
+    link?: string;
+  };
   funding?: string;
   details?: LocalizedText[];
   date?: string;
@@ -423,6 +497,10 @@ export type PortfolioEntry = TaggedContent & {
   links?: { href: string; label: LocalizedText }[];
 };
 
+const vrstAwardsUrl = "https://vrst.acm.org/vrst2026/awards/";
+const ivrcSeedUrl = "https://ivrc.net/2025/release2/";
+const ivrcLeapUrl = "https://ivrc.net/2025/release3/";
+
 export const awards: PortfolioEntry[] = [
   {
     id: "vrst-2026-demo",
@@ -432,6 +510,7 @@ export const awards: PortfolioEntry[] = [
       ja: "ACM VRST 2026 Best Demo Honorable Mention Award",
       en: "ACM VRST 2026 — Best Demo Honorable Mention Award",
     },
+    cv: { link: vrstAwardsUrl },
     date: "2026-11",
   },
   {
@@ -442,6 +521,7 @@ export const awards: PortfolioEntry[] = [
       ja: "ACM VRST 2026 Best Student Volunteer Award",
       en: "ACM VRST 2026 — Best Student Volunteer Award",
     },
+    cv: { link: vrstAwardsUrl },
     date: "2026-11",
   },
   {
@@ -456,10 +536,11 @@ export const awards: PortfolioEntry[] = [
     endDate: "2025-10",
     cv: {
       title: "Interverse Virtual Reality Challenge (IVRC) 2025",
-      details: [
-        "Project: 「豆|頁：なんかきられてももどるやつ」.",
-        "SEED Stage: Unity Award, CRI Middleware Award, and Audience Award.",
-        "LEAP Stage: Etsuko Ichihara Award and Audience Award; one of 10 finalists from 96 submissions.",
+      link: "",
+      details: ["Project: 「豆|頁：なんかきられてももどるやつ」 (HE|AD: something that gets cut and recovers)."],
+      linkedDetails: [
+        { label: "SEED Stage", url: ivrcSeedUrl, text: "Unity Award, CRI Middleware Award, and Audience Award." },
+        { label: "LEAP Stage", url: ivrcLeapUrl, text: "Etsuko Ichihara Award and Audience Award. One of 10 finalists from 96 submissions." },
       ],
     },
     details: [
@@ -477,8 +558,8 @@ export const awards: PortfolioEntry[] = [
       },
     ],
     links: [
-      { href: "https://ivrc.net/2025/release2/", label: { ja: "SEED Stage 結果", en: "SEED Stage results" } },
-      { href: "https://ivrc.net/2025/release3/", label: { ja: "LEAP Stage 結果", en: "LEAP Stage results" } },
+      { href: ivrcSeedUrl, label: { ja: "SEED Stage 結果", en: "SEED Stage results" } },
+      { href: ivrcLeapUrl, label: { ja: "LEAP Stage 結果", en: "LEAP Stage results" } },
       { href: "https://criware.info/ivrc-2025-seed/", label: { ja: "メディア掲載：CRIWARE", en: "Media coverage: CRIWARE" } },
     ],
   },
@@ -487,6 +568,7 @@ export const awards: PortfolioEntry[] = [
     tags: ["Rhizome", "OpenHackU2022"],
     relatedLabel: { ja: "Open Hack U 最優秀賞", en: "Open Hack U Grand Prize" },
     title: { ja: "Open Hack U 2022 Spring ONLINE 最優秀賞", en: "Open Hack U 2022 Spring ONLINE — Grand Prize" },
+    cv: { title: "Yahoo! JAPAN’s Open Hack U 2022 Spring ONLINE — Grand Prize" },
     date: "2023-02",
     links: [{ href: "https://hacku.yahoo.co.jp/hacku2022spring_online/", label: { ja: "コンテスト公式ページ", en: "Contest website" } }],
   },
@@ -494,6 +576,7 @@ export const awards: PortfolioEntry[] = [
     id: "business-2021",
     tags: ["BizIdeaCon2021"],
     title: { ja: "東北大学ビジネスアイデアコンテスト 2021 最優秀賞", en: "Tohoku University Business Idea Contest 2021 — Grand Prize" },
+    cv: { funding: "300,000 JPY in commercialization support for the team." },
     date: "2021-12",
     links: [{ href: "https://www.tohoku.ac.jp/japanese/2021/12/press20211222-01-idea.html", label: { ja: "受賞のお知らせ", en: "Award announcement" } }],
   },

@@ -9,6 +9,7 @@
     "build": "next build",
     "cv:setup": "node scripts/setup-typst.mjs",
     "cv": "node scripts/build-cv.mjs",
+    "cv:student": "node scripts/build-student-researcher-cv.mjs",
     "cv:watch": "node scripts/build-cv.mjs --watch",
     "cv:check": "node scripts/build-cv.mjs --check",
     "test": "node --test tests/*.test.cjs tests/*.test.mjs",
@@ -83,6 +84,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@types/p5": "^1.7.6"
+    "@types/p5": "^1.7.6",
+    "pdf-lib": "1.17.1"
   }
 }

@@ -6,9 +6,9 @@
 #let rule = rgb("c7c7c7")
 #let body-size = 10.9pt
 #let date-width = 32mm
-#let page-margins = (top: 23mm, bottom: 23mm, left: 24mm, right: 24mm)
+#let page-margins = (top: 21mm, bottom: 21mm, left: 24mm, right: 24mm)
 #let page-body-height = 297mm - page-margins.top - page-margins.bottom
-#let data = json(".cache/data.json")
+#let data = json(sys.inputs.at("data", default: ".cache/data.json"))
 
 #set document(
   title: data.profile.name + " — Curriculum Vitae",
@@ -49,7 +49,10 @@
   )
 ]
 
-#let linked-title(title, url) = strong(if url != "" { link(url, title) } else { title })
+#let external-label(body) = [#underline(body)~#text(font: body-font, size: 0.9em)[↗]]
+#let external-link(url, body) = link(url, external-label(body))
+#let linked-title(title, url) = strong(if url != "" { external-link(url, title) } else { title })
+#let detail-label(body) = text(font: contact-font, size: 9.8pt, fill: muted, body)
 
 // A short section stays on one page; longer sections can still grow naturally.
 #let grouped-section(title, body) = {
@@ -61,15 +64,15 @@
   })
 }
 
-#let paper(pub) = block(below: 10pt, breakable: false)[
+#let paper(pub) = block(below: if pub.japanese { 13pt } else { 10pt }, breakable: false)[
   #grid(
     columns: (7mm, 1fr), column-gutter: 3mm,
     text(9pt, number-width: "tabular")[\[#pub.number\]],
     [
-      #set par(leading: 4.2pt)
+      #set par(leading: if pub.japanese { 6pt } else { 4.2pt })
       #for part in pub.authors {
         if part.self { strong(part.text) } else { part.text }
-      }#text(".")#h(0.25em, weak: true)#if pub.link != "" { link(pub.link, pub.title) } else { pub.title }#text(".")#h(0.25em, weak: true)#if pub.japanese { pub.venue } else { emph(pub.venue) }
+      }#text(".")#h(0.25em, weak: true)#if pub.link != "" { external-link(pub.link, pub.title) } else { pub.title }#text(".")#h(0.25em, weak: true)#if pub.japanese { pub.venue } else { emph(pub.venue) }
       #if pub.authorNote != "" [
         #v(4pt)
         #text(9pt, fill: muted)[#pub.authorNote]
@@ -88,10 +91,13 @@
   #if item.funding != "" [#linebreak()#item.funding]
   #if item.location != "" [#linebreak()#text(10.2pt, fill: muted)[#item.location]]
   #for detail in item.details [#linebreak()#text(10.4pt)[#detail]]
+  #for detail in item.linkedDetails [
+    #linebreak()#text(10.4pt)[#external-link(detail.url, detail.label) · #detail.text]
+  ]
 ]
 
 #let contact-item(icon, destination, label, description) = link(destination)[
-  #box(width: 11pt, baseline: 1pt)[#image(icon, height: 8.2pt, alt: description)]#h(4pt)#label
+  #box(width: 11pt, baseline: 1pt)[#image(icon, height: 8.2pt, alt: description)]#h(4pt)#if destination.starts-with("mailto:") { label } else { external-label(label) }
 ]
 
 // Contact information is followed by one continuous introduction.
@@ -106,7 +112,7 @@
   #h(6mm)
   #contact-item("icons/google-scholar.svg", data.profile.googleScholar, "Google Scholar", "Google Scholar")
 ]
-#v(17pt)
+#v(13pt)
 #data.profile.cvIntroduction
 
 = Education
@@ -128,14 +134,57 @@
       #strong(item.company)
       #linebreak()
       #item.role
+      #if "project" in item [
+        on a #external-link(item.project.url, item.project.label)
+      ]
       #linebreak()
       #text(10.6pt)[#item.description]
+      #if "project" in item [
+        #block(width: 96%, above: 6pt)[
+          #grid(
+            columns: (auto, 1fr), column-gutter: 8pt,
+            detail-label[Project],
+            text(10.4pt, style: "italic")[#item.project.title],
+          )
+        ]
+      ]
     ]
   }
 ]
 
+#grouped-section([Selected Projects])[
+  #for project in data.projects {
+    block(below: 14pt, breakable: false)[
+      #strong[#project.name]
+      #linebreak()
+      #project.description
+      #v(3pt)
+      #block(width: 100%, fill: rgb("f6f6f6"), inset: (x: 8pt, y: 6pt))[
+        #set text(size: 10.4pt)
+        #grid(
+          columns: (auto, 1fr), column-gutter: 8pt, row-gutter: 3pt,
+          detail-label[Venue], [#project.presentation#if "award" in project [
+            · #external-link(project.award.url, project.award.title)
+          ]],
+          detail-label[Paper], external-link(project.paperUrl, project.paper),
+          detail-label[Video], external-link(project.video, [Watch on YouTube]),
+        )
+      ]
+    ]
+  }
+]
+
+#grouped-section([Technical & Research Skills])[
+  #grid(
+    columns: (42mm, 1fr), column-gutter: 6mm, row-gutter: 6pt,
+    ..data.skills.map(((category, values)) => (strong(category), values)).flatten(),
+  )
+]
+
+#let compact = data.at("compact", default: false)
 #let current-section = ""
 #for group in data.publicationGroups {
+  if "venues" in group { continue }
   if group.section != current-section {
     heading(level: 1, group.section)
     current-section = group.section
@@ -144,12 +193,30 @@
   for pub in group.publications { paper(pub) }
 }
 
-= Awards & Honors
-#for item in data.awards { entry(item) }
+#let summaries = data.publicationGroups.filter(group => "venues" in group)
+#if summaries.len() > 0 {
+  grouped-section(summaries.first().section)[
+    #for group in summaries {
+      block(below: 7pt, breakable: false)[
+        #strong[#group.title]
+        #for venue in group.venues [#linebreak()#venue.name — #strong[#venue.count]]
+      ]
+    }
+  ]
+}
 
-#grouped-section([Scholarships & Research Funding])[
-  #for item in data.programs { entry(item) }
-]
+#if compact {
+  heading(level: 1, [Selected Awards & Funding])
+  for item in data.awards { entry(item) }
+  for item in data.programs { entry(item) }
+} else {
+  grouped-section([Scholarships & Research Funding])[
+    #for item in data.programs { entry(item) }
+  ]
+  grouped-section([Awards & Honors])[
+    #for item in data.awards { entry(item) }
+  ]
+}
 
 #grouped-section([Service])[
   #for item in data.service { entry(item) }
